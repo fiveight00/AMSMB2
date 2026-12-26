@@ -361,6 +361,21 @@ extension SMB2Client {
     }
 
     private func wait_for_reply(_ cb: inout CBData) throws {
+        do {
+            try poll_for_reply(&cb)
+        } catch {
+            abandonConnection()
+            throw error
+        }
+    }
+
+    private func abandonConnection() {
+        guard let context else { return }
+        self.context = nil
+        smb2_destroy_context(context)
+    }
+
+    private func poll_for_reply(_ cb: inout CBData) throws {
         let startDate = Date()
         while !cb.isFinished {
             var pfd = pollfd()
