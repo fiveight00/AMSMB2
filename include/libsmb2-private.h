@@ -237,6 +237,8 @@ struct smb2_context {
          */
         struct smb2_pdu *next_pdu;
 
+        int on_active_list;
+
         /* flag indicated command packers/unpackers can pass "extra"
          * content without trying to decode or encode it.  this is
          * useful for proxies and applies only to the commands with
@@ -378,6 +380,7 @@ int smb2_process_payload_variable(struct smb2_context *smb2,
                                   struct smb2_pdu *pdu);
 int smb2_get_fixed_size(struct smb2_context *smb2, struct smb2_pdu *pdu);
 
+void smb2_add_active_context(struct smb2_context *smb2);
 struct smb2_pdu *smb2_find_pdu(struct smb2_context *smb2, uint64_t message_id);
 void smb2_free_iovector(struct smb2_context *smb2, struct smb2_io_vectors *v);
 
