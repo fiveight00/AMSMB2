@@ -271,12 +271,14 @@ struct smb2_context *smb2_init_context(void)
         struct smb2_context *smb2;
         char buf[1024] _U_;
         int i, ret;
+        static int ctr;
+
+        srandom((unsigned)time(NULL) ^ getpid() ^ __atomic_fetch_add(&ctr, 1, __ATOMIC_RELAXED));
 
         smb2 = calloc(1, sizeof(struct smb2_context));
         if (smb2 == NULL) {
                 return NULL;
         }
-        srandom((unsigned)time(NULL) ^ getpid() ^ (unsigned)(uintptr_t)smb2);
 
         ret = getlogin_r(buf, sizeof(buf));
         smb2_set_user(smb2, ret == 0 ? buf : "Guest");
