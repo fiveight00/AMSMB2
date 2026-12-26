@@ -1001,7 +1001,7 @@ public class SMB2Manager: NSObject, NSSecureCoding, Codable, NSCopying, CustomRe
                 while offset < range.upperBound {
                     // Read optimal read size, or less if less is remaining.
                     let remainingLength = range.upperBound - offset
-                    let optimizedReadSize = file.optimizedReadSize
+                    let optimizedReadSize = try file.optimizedReadSize
                     let length = remainingLength < optimizedReadSize ? Int(remainingLength) : optimizedReadSize
                     let data = try file.read(length: length)
                     if data.isEmpty {
@@ -1672,7 +1672,7 @@ extension SMB2Manager {
             var sent: Int64 = 0
             try file.lseek(offset: range.lowerBound, whence: .set)
             while shouldContinue {
-                let prefCount = Int(min(Int64(file.optimizedReadSize), Int64(size - sent)))
+                let prefCount = try Int(min(Int64(file.optimizedReadSize), Int64(size - sent)))
                 guard prefCount > 0 else {
                     break
                 }

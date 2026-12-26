@@ -191,12 +191,16 @@ final class SMB2FileHandle: @unchecked Sendable {
     }
 
     var maxReadSize: Int {
-        (try? Int(client.withThreadSafeContext(smb2_get_max_read_size))) ?? -1
+        get throws {
+            try Int(client.withThreadSafeContext(smb2_get_max_read_size))
+        }
     }
 
     /// This value allows softer streaming
     var optimizedReadSize: Int {
-        maxReadSize
+        get throws {
+            try maxReadSize
+        }
     }
 
     @discardableResult
@@ -213,7 +217,7 @@ final class SMB2FileHandle: @unchecked Sendable {
         )
 
         let handle = try handle.unwrap()
-        let count = length > 0 ? length : optimizedReadSize
+        let count = try length > 0 ? length : optimizedReadSize
         var buffer = Data(repeating: 0, count: count)
         let result = try buffer.withUnsafeMutableBytes { buffer in
             try client.async_await { context, cbPtr -> Int32 in
@@ -231,7 +235,7 @@ final class SMB2FileHandle: @unchecked Sendable {
         )
 
         let handle = try handle.unwrap()
-        let count = length > 0 ? length : optimizedReadSize
+        let count = try length > 0 ? length : optimizedReadSize
         var buffer = Data(repeating: 0, count: count)
         let result = try buffer.withUnsafeMutableBytes { buffer in
             try client.async_await { context, cbPtr -> Int32 in

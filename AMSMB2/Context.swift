@@ -181,7 +181,7 @@ extension SMB2Client {
 
     var fileDescriptor: Int32 {
         do {
-            return try smb2_get_fd(context.unwrap())
+            return try withThreadSafeContext(smb2_get_fd)
         } catch {
             return -1
         }
